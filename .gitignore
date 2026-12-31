@@ -1,0 +1,14 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+# Built packages and anything secret stay out of the repository
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+keystore.properties
+log.txt

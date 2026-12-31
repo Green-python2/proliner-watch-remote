@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Значения цветов кнопок ProLiner Remote Control -->
+    <color name="key">#5C93C6</color>
+    <color name="key_dark">#0068A9</color>
+    <color name="key_disabled">#BABABA</color>
+    <color name="key_disabled_dark">#939393</color>
+    <!-- Свои: те же кнопки без связи, обводка текста -->
+    <color name="key_offline">#22384C</color>
+    <color name="key_offline_dark">#0A1A26</color>
+    <color name="outline">#00263E</color>
+</resources>

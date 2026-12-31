@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <io.github.greenpython2.prolinerwatch.TwoFingerScroll android:id="@+id/pages"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/keys" android:layout_width="match_parent"
+                android:layout_height="400dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:orientation="vertical" android:baselineAligned="false">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+                        android:layout_weight="1" android:baselineAligned="false">
+                        <io.github.greenpython2.prolinerwatch.KeyView android:id="@+id/key1"
+                            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                        <io.github.greenpython2.prolinerwatch.KeyView android:id="@+id/key2"
+                            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+                        android:layout_weight="1" android:baselineAligned="false">
+                        <io.github.greenpython2.prolinerwatch.KeyView android:id="@+id/key3"
+                            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                        <io.github.greenpython2.prolinerwatch.KeyView android:id="@+id/key4"
+                            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView android:id="@+id/link" android:layout_width="28dp" android:layout_height="28dp"
+                    android:layout_gravity="center" android:gravity="center" android:clickable="false"
+                    android:focusable="false" android:includeFontPadding="false"
+                    android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="30dp" android:paddingEnd="30dp"
+            android:paddingTop="36dp" android:paddingBottom="60dp">
+                <TextView style="@style/Text" android:textSize="16sp" android:textStyle="bold" android:text="@string/connection" />
+                <TextView android:id="@+id/connectionState" style="@style/Text" android:textSize="14sp" />
+                <Button android:id="@+id/visible" style="@style/Action" android:text="@string/visible_button" />
+                <Button android:id="@+id/reconnect" style="@style/Action" android:text="@string/reconnect" />
+                <Button android:id="@+id/showMessage" style="@style/Action" android:text="@string/show_message" android:visibility="gone" />
+                <Button android:id="@+id/diagnostics" style="@style/Action" android:text="@string/diagnostics" />
+                <Button android:id="@+id/logToggle" style="@style/Action" />
+                <TextView android:id="@+id/diagText" style="@style/Text" android:gravity="start"
+                    android:textSize="11sp" android:typeface="monospace" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </io.github.greenpython2.prolinerwatch.TwoFingerScroll>
+
+    <io.github.greenpython2.prolinerwatch.TwoFingerScroll android:id="@+id/messagePanel"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#101820" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="30dp" android:paddingEnd="30dp"
+            android:paddingTop="36dp" android:paddingBottom="60dp">
+            <TextView android:id="@+id/messageTitle" style="@style/Text" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/messageText" style="@style/Text" android:textSize="14sp" />
+            <Button android:id="@+id/reply1" style="@style/Action" />
+            <Button android:id="@+id/reply2" style="@style/Action" />
+            <Button android:id="@+id/reply3" style="@style/Action" />
+            <Button android:id="@+id/messageHide" style="@style/Action" android:text="@string/hide" />
+        </LinearLayout>
+    </io.github.greenpython2.prolinerwatch.TwoFingerScroll>
+</FrameLayout>

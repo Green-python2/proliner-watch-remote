@@ -1,0 +1,113 @@
+# Watch Remote for Proliner
+
+A Wear OS app that turns a watch into the four-button Bluetooth remote for a Proliner measuring device.
+
+> **Unofficial.** This project is not affiliated with, endorsed by or supported by Prodim. Proliner is a trademark of Prodim. The app contains no Prodim code, images or logos.
+
+[Кратко на русском](#кратко-на-русском)
+
+| Connected | Power saving | No link | Connection |
+|---|---|---|---|
+| ![Connected](docs/screenshots/main-connected.png) | ![Power saving](docs/screenshots/main-eco.png) | ![No link](docs/screenshots/main-offline.png) | ![Connection](docs/screenshots/connection.png) |
+
+The images are rendered by the project's own tests. Button labels come from the device.
+
+## Tested with
+
+One Proliner and one Galaxy Watch Ultra 2. Version 1.1 was used with both. Version 1.2 has passed automated tests only and has not been tried on the watch yet. Other devices and watches may or may not work. Wear OS 3 (Android 11) or newer is required.
+
+## Buttons
+
+The screen is split into four quarters. The labels below are the ones our Proliner sent; yours may differ by mode.
+
+| Quarter | Short press | Hold for 0.5 s |
+|---|---|---|
+| 1, top left | Add point | command 1 (no label, disabled on our device at the time) |
+| 2, top right | Start continuous mode | none |
+| 3, bottom left | New contour | New layer |
+| 4, bottom right | Undo | **Clear contour** |
+
+> **Warning:** holding button 4 clears the current contour at once, without confirmation. The button fills up while you hold it; slide your finger away before it is full to cancel.
+
+- Two fingers scroll to the connection screen. One finger never scrolls.
+- After 10 s without touches the screen dims. A touch in this state still counts as a normal press.
+- While connected the screen stays on. Close the app or switch the Proliner off when you finish, otherwise the battery keeps draining.
+- To exit, use the Back action twice.
+
+## Security
+
+The Bluetooth link has no PIN, encryption key or device check, because the Proliner protocol does not use them. Any nearby Bluetooth device that knows the watch address and the service UUID can connect in place of the Proliner. It could occupy the link, show its own labels and messages and make the watch vibrate, and it would receive your button presses. It does not gain control of the Proliner this way.
+
+## Install
+
+There is no store version. Use a release APK or build your own.
+
+1. On the watch, turn on Developer options, then ADB debugging and Wireless debugging.
+2. Choose "Pair new device" on the watch and pair, using the address and code it shows:
+   ```
+   adb pair WATCH_IP:PAIRING_PORT
+   ```
+3. Connect, using the address on the main Wireless debugging screen (the port is different):
+   ```
+   adb connect WATCH_IP:PORT
+   ```
+4. Install:
+   ```
+   adb -s WATCH_IP:PORT install proliner-watch-remote-1.2.apk
+   ```
+5. Turn debugging off again on the watch.
+
+On first start, allow Bluetooth access and visibility. Then tap the Bluetooth icon on the Proliner and choose the watch. The Proliner connects to the watch, not the other way round. Do not run another Proliner remote app on the same watch at the same time.
+
+## Build
+
+JDK 17 and Android SDK platform 36 are needed. Set `ANDROID_HOME` first.
+
+```
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+For a signed release, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in a properties file outside the repository, set `PROLINER_KEYSTORE_PROPERTIES` to its path and run `./gradlew assembleRelease`.
+
+## Protocol
+
+Worked out for interoperability with a device we own, and checked against it except where noted.
+
+- Classic Bluetooth RFCOMM. The remote is the server: service name `Prodim remote control`, UUID `f7698feb-0808-4734-be01-ab7454021499`, insecure socket. There is no handshake.
+- A command is the number in ASCII, a space and a zero byte. "Undo" is `35 20 00`.
+
+| Button | Short | Hold |
+|---|---|---|
+| 1 | 0 | 1 |
+| 2 | 2 | – |
+| 3 | 3 | 4 |
+| 4 | 5 | 6 |
+
+- The device sends XML in UTF-8. Our device puts no zero byte between documents, so the app finds the end by the closing root tag.
+
+```xml
+<buttons>
+  <button id="5" enabled="1" text="Undo"/>
+  <button id="6" enabled="1" text="Clear contour"/>
+</buttons>
+```
+
+Not yet seen on a real device:
+
+- `<buttons>` may contain `<message id title text>`, with reply buttons that have ids 32–34. The answer is `32@MESSAGE_ID`, a space and a zero byte.
+- `<sounds><signal>N</signal></sounds>`: 0 warning, 1–2 error, 3–4 confirm, 5/6 alarm on/off, 7/8 low battery on/off, 9/10 continuous mode on/off.
+
+## License
+
+[MIT](LICENSE)
+
+## Кратко на русском
+
+Приложение для часов на Wear OS: четыре кнопки пульта Proliner по Bluetooth. **Неофициальное, с компанией Prodim не связано. Proliner — товарный знак Prodim.**
+
+- Проверено на одном Proliner и одних Galaxy Watch Ultra 2 (версия 1.1). Версия 1.2 прошла автоматические тесты, на часах её ещё не пробовали.
+- Экран разделён на 4 кнопки. Короткое нажатие и удержание 0,5 с дают разные команды. Два пальца прокручивают к экрану подключения.
+- **Долгое нажатие на кнопку 4 сразу стирает контур, без подтверждения.** Чтобы отменить, сдвинь палец, пока кнопка не заполнилась.
+- **Защиты у связи нет:** вместо Proliner к часам может подключиться другое Bluetooth-устройство рядом, если знает их адрес и UUID сервиса. Управлять самим Proliner оно так не сможет.
+- Пока есть связь, экран не гаснет, только тускнеет. После работы закрой приложение или выключи Proliner.
+- Установка: включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы.

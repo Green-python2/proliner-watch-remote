@@ -1,0 +1,55 @@
+import java.time.Duration
+
+plugins { id 'com.android.application' version '8.11.0' }
+
+// Release signing: PROLINER_KEYSTORE_PROPERTIES points to a file outside the repository with
+// storeFile, storePassword, keyAlias, keyPassword. Without it the release APK is unsigned.
+def signingFile = System.getenv('PROLINER_KEYSTORE_PROPERTIES')
+def signing = new Properties()
+if (signingFile) new File(signingFile).withInputStream { signing.load(it) }
+
+android {
+    namespace 'io.github.greenpython2.prolinerwatch'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.greenpython2.prolinerwatch'
+        minSdk 30
+        targetSdk 36
+        versionCode 4
+        versionName '1.2'
+    }
+    signingConfigs {
+        if (signingFile) {
+            release {
+                storeFile new File(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingFile) signingConfig signingConfigs.release
+            vcsInfo.include false
+        }
+    }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions { unitTests { includeAndroidResources = true } }
+    lint { abortOnError true; textReport true }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+tasks.withType(Test).configureEach {
+    timeout = Duration.ofMinutes(2)
+    systemProperty 'screens.dir', layout.buildDirectory.dir('screens').get().asFile.path
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
+}

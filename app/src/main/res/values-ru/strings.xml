@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection">Подключение</string>
+    <string name="link_on">ProLiner подключён</string>
+    <string name="link_wait_visible">Жду ProLiner. Часы видны до %1$s. На аппарате нажми значок Bluetooth.</string>
+    <string name="link_wait_visible_plain">Жду ProLiner. Часы видны. На аппарате нажми значок Bluetooth.</string>
+    <string name="link_wait_hidden">Нет связи, часы не видны. Нажми «Сделать видимыми».</string>
+    <string name="link_wait_known">Жду ProLiner. На аппарате нажми значок Bluetooth. Если он не находит часы, нажми «Сделать видимыми».</string>
+    <string name="log_on">Подробный журнал: вкл</string>
+    <string name="log_off">Подробный журнал: выкл</string>
+    <string name="link_unsupported">Система не дала включить видимость</string>
+    <string name="link_no_bt">Bluetooth недоступен</string>
+    <string name="link_bt_off">Bluetooth на часах выключен</string>
+    <string name="link_no_perm">Нет разрешения Bluetooth. Нажми «Сделать видимыми».</string>
+    <string name="link_error">Ошибка связи, пробую снова</string>
+    <string name="visible_button">Сделать видимыми</string>
+    <string name="reconnect">Переподключить</string>
+    <string name="show_message">Показать сообщение</string>
+    <string name="hide">Скрыть</string>
+    <string name="diagnostics">Диагностика</string>
+    <string name="no_link_hint">Нет связи. Двумя пальцами вверх: подключение</string>
+    <string name="exit_hint">Ещё раз: выход</string>
+    <string name="key_description">Кнопка %1$d: %2$s</string>
+</resources>

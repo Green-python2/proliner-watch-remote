@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Watch Remote for Proliner</string>
+    <string name="connection">Connection</string>
+    <string name="link_on">Proliner connected</string>
+    <string name="link_wait_visible">Waiting for Proliner. Watch is visible until %1$s. Tap the Bluetooth icon on the device.</string>
+    <string name="link_wait_visible_plain">Waiting for Proliner. Watch is visible. Tap the Bluetooth icon on the device.</string>
+    <string name="link_wait_hidden">No link, the watch is not visible. Tap “Make visible”.</string>
+    <string name="link_wait_known">Waiting for Proliner. Tap the Bluetooth icon on the device. If it cannot find the watch, tap “Make visible”.</string>
+    <string name="log_on">Detailed log: on</string>
+    <string name="log_off">Detailed log: off</string>
+    <string name="link_unsupported">The system did not allow visibility</string>
+    <string name="link_no_bt">Bluetooth is unavailable</string>
+    <string name="link_bt_off">Bluetooth is off on the watch</string>
+    <string name="link_no_perm">No Bluetooth permission. Tap “Make visible”.</string>
+    <string name="link_error">Link error, retrying</string>
+    <string name="visible_button">Make visible</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="show_message">Show message</string>
+    <string name="hide">Hide</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="no_link_hint">No link. Two fingers up: connection</string>
+    <string name="exit_hint">Again to exit</string>
+    <string name="key_description">Key %1$d: %2$s</string>
+</resources>

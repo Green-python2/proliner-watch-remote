@@ -3,6 +3,7 @@ package io.github.greenpython2.prolinerwatch;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.ActivityNotFoundException;
@@ -39,6 +40,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     private static final int RQ_DISCOVERABLE = 2;
     private static final int DISCOVERABLE_SECONDS = 300;
     private static final String PREF_KNOWN = "prolinerKnown";
+    private static final String PREF_OVER_LOCK = "overLock";
     /** Без касаний на кнопках: экономный вид. */
     static final long ECO_MS = 10_000;
     /** На экране подключения и сообщении нужно время прочитать. */
@@ -66,7 +68,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     private DiagLog log;
     private Haptics haptics;
     private TextView link, connectionState, messageTitle, messageText, diagText;
-    private View messagePanel, showMessage;
+    private View messagePanel, showMessage, lockPanel;
     private TwoFingerScroll pages;
     private long messageShownAt;
     private BluetoothAdapter adapter;
@@ -75,11 +77,13 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     private RemoteServer.Link pressedOn;  // соединение на момент касания
     private Status status = Status.WAITING;
     private boolean askedDiscoverable, discoverableFailed, visibleNow, known, eco, touching, started;
+    private boolean overLock; // пульт виден поверх блокировки
+    private boolean userLeft; // ушли сами: циферблат или другое приложение
     private long visibleUntil; // по часам System.currentTimeMillis()
     private long lastBack;
     private int lastCircle;
     private SharedPreferences prefs;
-    private Button logToggle;
+    private Button logToggle, lockToggle;
     private int lastScanMode = -1;
     private String hiddenMessage;
     private String shownMessage;
@@ -87,8 +91,14 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        setContentView(R.layout.main);
         prefs = getSharedPreferences("app", MODE_PRIVATE);
+        setContentView(R.layout.main);
+        lockPanel = findViewById(R.id.lockPanel);
+        lockToggle = findViewById(R.id.lockToggle);
+        lockToggle.setOnClickListener(v -> toggleOverLock());
+        findViewById(R.id.lockEnable).setOnClickListener(v -> confirmOverLock());
+        findViewById(R.id.lockCancel).setOnClickListener(v -> lockPanel.setVisibility(View.GONE));
+        applyOverLock(); // до показа экрана
         known = prefs.getBoolean(PREF_KNOWN, false);
         log = new DiagLog(this, prefs);
         log.setOnChange(() -> {
@@ -110,7 +120,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
         findViewById(R.id.messageHide).setOnClickListener(v -> hideMessage());
         findViewById(R.id.visible).setOnClickListener(v -> askVisibility());
         findViewById(R.id.reconnect).setOnClickListener(v -> {
-            log.add("Переподключение по кнопке");
+            log.add("Reconnect requested");
             stopServer();
             sync();
         });
@@ -143,13 +153,55 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
             registerReceiver(bluetoothChanges, filter);
         }
         if (adapter == null) status = Status.NO_BT;
-        else if (!hasPermissions()) requestPermissions(permissions(), RQ_PERMISSIONS);
+        else if (!hasPermissions() && !shownOverLock()) requestPermissions(permissions(), RQ_PERMISSIONS);
         render();
         onActive();
     }
 
     private void showLogToggle() {
         logToggle.setText(log.isDetailed() ? R.string.log_on : R.string.log_off);
+    }
+
+    // ---- Работа поверх блокировки ----
+
+    /** Настройка действует, только пока на часах есть PIN или другая блокировка. */
+    private void applyOverLock() {
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        boolean secure = keyguard != null && keyguard.isDeviceSecure();
+        boolean chosen = prefs.getBoolean(PREF_OVER_LOCK, false);
+        overLock = secure && chosen;
+        setShowWhenLocked(overLock);
+        lockToggle.setVisibility(secure ? View.VISIBLE : View.GONE);
+        lockToggle.setText(chosen ? R.string.over_lock_on : R.string.over_lock_off);
+        if (!secure) lockPanel.setVisibility(View.GONE);
+    }
+
+    private void toggleOverLock() {
+        if (overLock) { // выключить можно всегда и без вопросов
+            saveOverLock(false);
+        } else if (canEnableOverLock()) {
+            lockPanel.scrollTo(0, 0);
+            lockPanel.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void confirmOverLock() {
+        if (!canEnableOverLock()) return; // часы могли заблокироваться, пока открыто предупреждение
+        lockPanel.setVisibility(View.GONE);
+        saveOverLock(true);
+    }
+
+    /** Включает только тот, кто разблокировал часы. */
+    private boolean canEnableOverLock() {
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        if (keyguard != null && !keyguard.isDeviceLocked()) return true;
+        Toast.makeText(this, R.string.unlock_first, Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    private void saveOverLock(boolean on) {
+        prefs.edit().putBoolean(PREF_OVER_LOCK, on).apply();
+        applyOverLock();
     }
 
     // ---- Экран и батарея ----
@@ -242,6 +294,8 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     private void handleBack() {
         if (messagePanel.getVisibility() == View.VISIBLE) {
             hideMessage();
+        } else if (lockPanel.getVisibility() == View.VISIBLE) {
+            lockPanel.setVisibility(View.GONE);
         } else if (!pages.isAtTop()) {
             pages.scrollToTop();
         } else if (SystemClock.elapsedRealtime() - lastBack < 2500) {
@@ -269,6 +323,8 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     @Override
     protected void onResume() {
         super.onResume();
+        userLeft = false;
+        applyOverLock(); // блокировку на часах могли включить или убрать
         sync(); // разрешения могли измениться
         touching = false;
         onActive();
@@ -281,15 +337,33 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
         super.onPause();
     }
 
+    /** Система не вызывает это, когда погас экран или появилась блокировка. */
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        userLeft = true;
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
         started = false;
         log.flush();
-        boolean leftApp = isInteractive();
-        // Ушли на циферблат без связи: ждать незачем. Экран просто погас: ждём дальше.
+        // Ушли на циферблат без связи: ждать незачем. Экран погас или появилась блокировка: ждём дальше.
         // Есть связь: сохраняем, пока система не остановит приложение
-        if (isFinishing() || (leftApp && connection == null && !isChangingConfigurations())) stopServer();
+        if (isFinishing() || (leftApp() && connection == null && !isChangingConfigurations())) stopServer();
+    }
+
+    /** Пульт не на экране, и дело не в погасшем экране и не в блокировке. */
+    private boolean leftApp() {
+        return isInteractive() && (userLeft || !shownOverLock());
+    }
+
+    /** Часы заблокированы, а пульту разрешено быть поверх. При выключенной настройке всегда false. */
+    private boolean shownOverLock() {
+        if (!overLock) return false;
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        return keyguard != null && keyguard.isKeyguardLocked() && keyguard.isKeyguardSecure();
     }
 
     private boolean isInteractive() {
@@ -361,7 +435,8 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
                 server.start();
             }
             // Сам запрос только для первого знакомства с аппаратом
-            if (!known && !askedDiscoverable && !visibleNow && connection == null && started) askVisibility();
+            if (!known && !askedDiscoverable && !visibleNow && connection == null && started
+                    && !shownOverLock()) askVisibility();
         }
         render();
         refreshDiagnostics();
@@ -379,6 +454,10 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     @SuppressLint("MissingPermission") // проверяется в hasPermissions()
     private void askVisibility() {
         if (adapter == null) return;
+        if (shownOverLock()) { // системные окна и настройки только после разблокировки
+            Toast.makeText(this, R.string.unlock_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!hasPermissions()) {
             askPermissions();
             return;
@@ -388,7 +467,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
             startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                     .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS), RQ_DISCOVERABLE);
         } catch (ActivityNotFoundException | SecurityException e) {
-            log.add("Видимость: " + e.getClass().getSimpleName());
+            log.add("Visibility: " + e.getClass().getSimpleName());
             discoverableFailed = true;
             render();
         }
@@ -398,7 +477,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request != RQ_DISCOVERABLE) return;
-        log.add("Ответ на запрос видимости: " + result);
+        log.add("Visibility request result: " + result);
         discoverableFailed = false;
         // При согласии система возвращает число секунд, при отказе 0
         visibleUntil = result > 0 ? System.currentTimeMillis() + result * 1000L : 0;
@@ -533,7 +612,7 @@ public class MainActivity extends Activity implements RemoteServer.Listener {
             render();
             log.flush();
             if (started) onActive();
-            else if (isInteractive()) stopServer(); // приложение уже не на экране
+            else if (leftApp()) stopServer(); // приложение уже не на экране
         });
     }
 

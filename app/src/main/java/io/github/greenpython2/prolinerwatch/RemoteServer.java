@@ -65,7 +65,7 @@ final class RemoteServer {
 
         private void write(byte[] data, long created) {
             if (!open || SystemClock.elapsedRealtime() - created > STALE_MS) {
-                log.add("Команда устарела и отброшена");
+                log.add("Stale command dropped");
                 listener.onSendFailed(this);
                 return;
             }
@@ -73,7 +73,7 @@ final class RemoteServer {
                 socket.getOutputStream().write(data);
                 log.detail("TX ", data, data.length);
             } catch (IOException e) {
-                log.add("TX ошибка: " + e.getMessage());
+                log.add("TX error: " + e.getMessage());
                 listener.onSendFailed(this);
                 close();
             }
@@ -127,7 +127,7 @@ final class RemoteServer {
                 pause = FIRST_RETRY_MS;
             } catch (IOException | RuntimeException e) {
                 if (!isRunning()) return;
-                log.add("Ошибка: " + e.getClass().getSimpleName() + " " + e.getMessage());
+                log.add("Error: " + e.getClass().getSimpleName() + " " + e.getMessage());
                 listener.onServerError();
                 if (!waitForRetry(pause)) return;
                 pause = Math.min(pause * 2, MAX_RETRY_MS);
@@ -161,7 +161,7 @@ final class RemoteServer {
                 if (!running) return;
                 server = ss;
             }
-            log.add("Жду соединение");
+            log.add("Waiting for connection");
             listener.onWaiting();
             socket = ss.accept();
         } finally {
@@ -173,11 +173,11 @@ final class RemoteServer {
                 if (!running) return;
                 link = current;
             }
-            log.add("Подключён: " + socket.getRemoteDevice().getName());
+            log.add("Connected: " + socket.getRemoteDevice().getName());
             listener.onConnected(current);
             read(current);
         } catch (IOException e) {
-            log.add("Обрыв: " + e.getMessage());
+            log.add("Link lost: " + e.getMessage());
         } finally {
             current.close();
             synchronized (lock) {
@@ -196,7 +196,7 @@ final class RemoteServer {
             log.detail("RX ", buf, n);
             for (Element root : stream.feed(buf, n)) listener.onDocument(current, root);
         }
-        log.add("Соединение закрыто");
+        log.add("Connection closed");
     }
 
     private static void closeQuietly(Closeable c) {

@@ -38,6 +38,7 @@
                 <Button android:id="@+id/visible" style="@style/Action" android:text="@string/visible_button" />
                 <Button android:id="@+id/reconnect" style="@style/Action" android:text="@string/reconnect" />
                 <Button android:id="@+id/showMessage" style="@style/Action" android:text="@string/show_message" android:visibility="gone" />
+                <Button android:id="@+id/lockToggle" style="@style/Action" android:visibility="gone" />
                 <Button android:id="@+id/diagnostics" style="@style/Action" android:text="@string/diagnostics" />
                 <Button android:id="@+id/logToggle" style="@style/Action" />
                 <TextView android:id="@+id/diagText" style="@style/Text" android:gravity="start"
@@ -45,6 +46,20 @@
             </LinearLayout>
         </LinearLayout>
     </io.github.greenpython2.prolinerwatch.TwoFingerScroll>
+
+    <!-- Кнопок пульта здесь нет, поэтому прокрутка обычная, одним пальцем -->
+    <ScrollView android:id="@+id/lockPanel"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#101820" android:clickable="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="30dp" android:paddingEnd="30dp"
+            android:paddingTop="36dp" android:paddingBottom="60dp">
+            <TextView style="@style/Text" android:textSize="15sp" android:textStyle="bold" android:text="@string/over_lock" />
+            <TextView style="@style/Text" android:textSize="13sp" android:text="@string/over_lock_warning" />
+            <Button android:id="@+id/lockEnable" style="@style/Action" android:text="@string/enable" />
+            <Button android:id="@+id/lockCancel" style="@style/Action" android:text="@string/cancel" />
+        </LinearLayout>
+    </ScrollView>
 
     <io.github.greenpython2.prolinerwatch.TwoFingerScroll android:id="@+id/messagePanel"
         android:layout_width="match_parent" android:layout_height="match_parent"

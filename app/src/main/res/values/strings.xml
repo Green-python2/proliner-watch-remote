@@ -20,6 +20,13 @@
     <string name="hide">Hide</string>
     <string name="diagnostics">Diagnostics</string>
     <string name="no_link_hint">No link. Two fingers up: connection</string>
+    <string name="over_lock">Work over the lock screen</string>
+    <string name="over_lock_on">Work over the lock screen: on</string>
+    <string name="over_lock_off">Work over the lock screen: off</string>
+    <string name="over_lock_warning">While the remote is open, anyone holding the watch can press its buttons and even clear the contour. Everything else, including the wallet, stays locked. Use at your own risk.</string>
+    <string name="enable">Enable</string>
+    <string name="cancel">Cancel</string>
+    <string name="unlock_first">Unlock the watch first</string>
     <string name="exit_hint">Again to exit</string>
     <string name="key_description">Key %1$d: %2$s</string>
 </resources>

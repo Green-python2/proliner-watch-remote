@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
 import android.app.Application;
+import android.app.KeyguardManager;
 import android.bluetooth.BluetoothAdapter;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -73,6 +74,33 @@ public class ScreenTest {
         idle();
         assertEquals("1", label(a, R.id.key1));
         assertEquals(View.GONE, a.findViewById(R.id.messagePanel).getVisibility());
+        a.finish();
+    }
+
+    @Test public void lockWarning() throws IOException {
+        lockWarning("en");
+    }
+
+    @Config(qualifiers = "ru-w234dp-h234dp-round-watch-340dpi")
+    @Test public void lockWarningRussian() throws IOException {
+        lockWarning("ru");
+    }
+
+    private void lockWarning(String language) throws IOException {
+        Application app = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf(app.getSystemService(KeyguardManager.class)).setIsDeviceSecure(true);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        idle();
+        TwoFingerScroll pages = a.findViewById(R.id.pages);
+        View toggle = a.findViewById(R.id.lockToggle);
+        pages.scrollTo(0, ((View) toggle.getParent()).getTop() + toggle.getTop() - pages.getHeight() / 3);
+        save(a, "lock-toggle-" + language);
+        toggle.performClick();
+        idle();
+        save(a, "lock-warning-" + language);
+        View panel = a.findViewById(R.id.lockPanel), cancel = a.findViewById(R.id.lockCancel);
+        panel.scrollTo(0, cancel.getBottom() - panel.getHeight() * 3 / 4);
+        save(a, "lock-warning-end-" + language);
         a.finish();
     }
 

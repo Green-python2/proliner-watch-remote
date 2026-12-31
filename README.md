@@ -14,7 +14,7 @@ The images are rendered by the project's own tests. Button labels come from the 
 
 ## Tested with
 
-One Proliner and one Galaxy Watch Ultra 2. Version 1.1 was used with both. Version 1.2 has passed automated tests only and has not been tried on the watch yet. Other devices and watches may or may not work. Wear OS 3 (Android 11) or newer is required.
+One Proliner and one Galaxy Watch Ultra 2. Version 1.2 works with both. Other devices and watches may or may not work. Wear OS 3 (Android 11) or newer is required.
 
 ## Buttons
 
@@ -57,7 +57,7 @@ There is no store version. Use a release APK or build your own.
    ```
 5. Turn debugging off again on the watch.
 
-On first start, allow Bluetooth access and visibility. Then tap the Bluetooth icon on the Proliner and choose the watch. The Proliner connects to the watch, not the other way round. Do not run another Proliner remote app on the same watch at the same time.
+On first start, allow Bluetooth access and visibility. Then tap the Bluetooth icon on the Proliner and choose the watch. The Proliner connects to the watch, not the other way round. After you switch the Proliner off and on, tap its Bluetooth icon again: ours does not reconnect by itself. Visibility is not needed for later connections. Do not run another Proliner remote app on the same watch at the same time.
 
 ## Build
 
@@ -105,9 +105,9 @@ Not yet seen on a real device:
 
 Приложение для часов на Wear OS: четыре кнопки пульта Proliner по Bluetooth. **Неофициальное, с компанией Prodim не связано. Proliner — товарный знак Prodim.**
 
-- Проверено на одном Proliner и одних Galaxy Watch Ultra 2 (версия 1.1). Версия 1.2 прошла автоматические тесты, на часах её ещё не пробовали.
+- Проверено на одном Proliner и одних Galaxy Watch Ultra 2 (версия 1.2).
 - Экран разделён на 4 кнопки. Короткое нажатие и удержание 0,5 с дают разные команды. Два пальца прокручивают к экрану подключения.
 - **Долгое нажатие на кнопку 4 сразу стирает контур, без подтверждения.** Чтобы отменить, сдвинь палец, пока кнопка не заполнилась.
 - **Защиты у связи нет:** вместо Proliner к часам может подключиться другое Bluetooth-устройство рядом, если знает их адрес и UUID сервиса. Управлять самим Proliner оно так не сможет.
 - Пока есть связь, экран не гаснет, только тускнеет. После работы закрой приложение или выключи Proliner.
-- Установка: включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы.
+- Установка: включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы. После выключения Proliner подключай его так же вручную: наш сам не переподключается. Видимость повторно включать не нужно.

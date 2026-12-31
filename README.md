@@ -40,7 +40,9 @@ The Bluetooth link has no PIN, encryption key or device check, because the Proli
 
 ## Install
 
-There is no store version. Use a release APK or build your own.
+There is no store version. Download [proliner-watch-remote-1.2.apk](apk/proliner-watch-remote-1.2.apk) or build your own. SHA-256: `2d3086d09325ac356cc7a12c3a8b3fe0a89200669d64d9d8ef1332a28b51f660`.
+
+The interface is in English, or in Russian on a Russian-language watch. The diagnostics log is in Russian only for now.
 
 1. On the watch, turn on Developer options, then ADB debugging and Wireless debugging.
 2. Choose "Pair new device" on the watch and pair, using the address and code it shows:
@@ -110,4 +112,4 @@ Not yet seen on a real device:
 - **Долгое нажатие на кнопку 4 сразу стирает контур, без подтверждения.** Чтобы отменить, сдвинь палец, пока кнопка не заполнилась.
 - **Защиты у связи нет:** вместо Proliner к часам может подключиться другое Bluetooth-устройство рядом, если знает их адрес и UUID сервиса. Управлять самим Proliner оно так не сможет.
 - Пока есть связь, экран не гаснет, только тускнеет. После работы закрой приложение или выключи Proliner.
-- Установка: включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы. После выключения Proliner подключай его так же вручную: наш сам не переподключается. Видимость повторно включать не нужно.
+- Установка: скачай [APK](apk/proliner-watch-remote-1.2.apk), включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы. После выключения Proliner подключай его так же вручную: наш сам не переподключается. Видимость повторно включать не нужно.

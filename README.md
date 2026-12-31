@@ -14,7 +14,7 @@ The images are rendered by the project's own tests. Button labels come from the 
 
 ## Tested with
 
-One Proliner and one Galaxy Watch Ultra 2. Version 1.2 works with both. Other devices and watches may or may not work. Wear OS 3 (Android 11) or newer is required.
+One Proliner and one Galaxy Watch Ultra 2. Version 1.3 works with both. Other devices and watches may or may not work. Wear OS 3 (Android 11) or newer is required.
 
 ## Buttons
 
@@ -37,8 +37,6 @@ The screen is split into four quarters. The labels below are the ones our Prolin
 
 ## Lock screen
 
-*From version 1.3. Tested only in automated tests so far, not yet checked on a real watch.*
-
 A watch with a PIN or pattern locks when you take it off your wrist, and the remote disappears behind the lock. If you use the remote in your hand, scroll to the connection screen with two fingers and turn on "Work over the lock screen". The switch is off by default and is shown only on a watch that has a screen lock. It can be turned on only while the watch is unlocked and turned off at any time.
 
 When it is on and the watch locks with the remote open, the remote stays visible. **Anyone holding the watch can then press its buttons, including the one that clears the contour,** and open its connection and diagnostics screen. Everything else, including the wallet, stays locked: the app does not unlock the watch or change its lock settings. After you exit the remote, the lock screen is shown. Use it at your own risk.
@@ -51,9 +49,9 @@ The Bluetooth link has no PIN, encryption key or device check, because the Proli
 
 ## Install
 
-There is no store version. Download [proliner-watch-remote-1.2.apk](apk/proliner-watch-remote-1.2.apk) or build your own. SHA-256: `2d3086d09325ac356cc7a12c3a8b3fe0a89200669d64d9d8ef1332a28b51f660`.
+There is no store version. Download [proliner-watch-remote-1.3.apk](apk/proliner-watch-remote-1.3.apk) or build your own. SHA-256: `6325f65348a43e7f474806186e155455e0d6f600bdbc6587c34a9367b8d4f59e`.
 
-The interface is in English, or in Russian on a Russian-language watch. The diagnostics log is in English from version 1.3; in 1.2 it is in Russian.
+The interface is in English, or in Russian on a Russian-language watch. The diagnostics log is in English.
 
 1. On the watch, turn on Developer options, then ADB debugging and Wireless debugging.
 2. Choose "Pair new device" on the watch and pair, using the address and code it shows:
@@ -66,7 +64,7 @@ The interface is in English, or in Russian on a Russian-language watch. The diag
    ```
 4. Install:
    ```
-   adb -s WATCH_IP:PORT install proliner-watch-remote-1.2.apk
+   adb -s WATCH_IP:PORT install proliner-watch-remote-1.3.apk
    ```
 5. Turn debugging off again on the watch.
 
@@ -118,10 +116,10 @@ Not yet seen on a real device:
 
 Приложение для часов на Wear OS: четыре кнопки пульта Proliner по Bluetooth. **Неофициальное, с компанией Prodim не связано. Proliner — товарный знак Prodim.**
 
-- Проверено на одном Proliner и одних Galaxy Watch Ultra 2 (версия 1.2).
+- Проверено на одном Proliner и одних Galaxy Watch Ultra 2 (версия 1.3).
 - Экран разделён на 4 кнопки. Короткое нажатие и удержание 0,5 с дают разные команды. Два пальца прокручивают к экрану подключения.
 - **Долгое нажатие на кнопку 4 сразу стирает контур, без подтверждения.** Чтобы отменить, сдвинь палец, пока кнопка не заполнилась.
 - **Защиты у связи нет:** вместо Proliner к часам может подключиться другое Bluetooth-устройство рядом, если знает их адрес и UUID сервиса. Управлять самим Proliner оно так не сможет.
 - Пока есть связь, экран не гаснет, только тускнеет. После работы закрой приложение или выключи Proliner.
-- **Блокировка (с версии 1.3, на аппарате ещё не проверено):** чтобы пульт не пропадал, когда снятые с руки часы блокируются, включи на экране подключения «Работать поверх блокировки». По умолчанию выключено; пункт есть только на часах с блокировкой экрана, включить его можно только на разблокированных часах. Пока пульт открыт, взявший часы сможет нажимать его кнопки, в том числе стереть контур, и открыть экран подключения и диагностики. Остальное, включая кошелёк, остаётся заблокировано, после выхода виден экран блокировки. Включаешь на свой риск. «Сделать видимыми» и запрос разрешений поверх блокировки не работают, сначала разблокируй часы.
-- Установка: скачай [APK](apk/proliner-watch-remote-1.2.apk), включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы. После выключения Proliner подключай его так же вручную: наш сам не переподключается. Видимость повторно включать не нужно.
+- **Блокировка (с версии 1.3):** чтобы пульт не пропадал, когда снятые с руки часы блокируются, включи на экране подключения «Работать поверх блокировки». По умолчанию выключено; пункт есть только на часах с блокировкой экрана, включить его можно только на разблокированных часах. Пока пульт открыт, взявший часы сможет нажимать его кнопки, в том числе стереть контур, и открыть экран подключения и диагностики. Остальное, включая кошелёк, остаётся заблокировано, после выхода виден экран блокировки. Включаешь на свой риск. «Сделать видимыми» и запрос разрешений поверх блокировки не работают, сначала разблокируй часы.
+- Установка: скачай [APK](apk/proliner-watch-remote-1.3.apk), включи на часах отладку по Wi-Fi, затем выполни `adb pair`, `adb connect` и `adb install` (команды выше). При первом запуске разреши Bluetooth и видимость, потом нажми значок Bluetooth на Proliner и выбери часы. После выключения Proliner подключай его так же вручную: наш сам не переподключается. Видимость повторно включать не нужно.
